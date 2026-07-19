@@ -36,10 +36,6 @@ function formatAngkaDanTerbilang(inputAngka) {
     return `${angkaMurni} (${teksTerbilang})`;
 }
 
-exports.renderFormWaktu = (req, res) => {
-    res.sendFile(path.join(__dirname, 'views', 'viewWaktu.html'));
-};
-
 exports.generateDocxWaktu = (req, res) => {
     try {
         console.log("=== PROSES GENERATE ZIP INTEGRASI LAMPIRAN B ===");

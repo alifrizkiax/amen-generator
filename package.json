@@ -3,8 +3,11 @@
   "version": "1.0.0",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js",
-    "dev": "nodemon -e js,html,json,docx server.js"
+    "start": "npm run build && node server.js",
+    "server": "node server.js",
+    "dev": "concurrently -k -n SERVER,CLIENT -c blue,green \"nodemon -e js,json server.js\" \"vite --config frontend/vite.config.js\"",
+    "build": "vite build --config frontend/vite.config.js",
+    "preview": "vite preview --config frontend/vite.config.js"
   },
   "dependencies": {
     "archiver": "^8.0.0",
@@ -14,9 +17,19 @@
     "docx-templates": "^4.15.0",
     "docxtemplater": "^3.45.0",
     "express": "^4.19.2",
-    "pizzip": "^3.1.6"
+    "lucide-react": "^0.469.0",
+    "pizzip": "^3.1.6",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.28.0"
   },
   "devDependencies": {
-    "nodemon": "^3.1.0"
+    "@vitejs/plugin-react": "^4.3.4",
+    "autoprefixer": "^10.4.20",
+    "concurrently": "^9.1.0",
+    "nodemon": "^3.1.0",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.17",
+    "vite": "^5.4.11"
   }
 }

@@ -9,20 +9,19 @@ const PORT = 3000;
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
-// Sediakan akses folder views dan berkas statis
-app.use(express.static(path.join(__dirname)));
-
-// Jalur GET Halaman Utama (Pilihan Menu Button)
-app.get('/', (req, res) => {
-    res.sendFile(path.join(__dirname, 'views', 'index.html'));
-});
-
-// Jalur GET Form Amandemen Waktu (Redirect dari Menu Button)
-app.get('/amandemen-waktu', waktuController.renderFormWaktu);
+// Sediakan akses ke berkas statis hasil build React (frontend/dist), bukan seluruh repo root
+const clientDist = path.join(__dirname, 'frontend', 'dist');
+app.use(express.static(clientDist));
 
 // Jalur POST Proses File Word Bundling .ZIP
 app.post('/generate-docx', waktuController.generateDocxWaktu);
 app.post('/generate-docx-waktu', waktuController.generateDocxWaktu);
+
+// Fallback SPA: rute GET lain (mis. /amandemen-waktu, atau refresh langsung di rute itu)
+// diserahkan ke React Router lewat index.html hasil build.
+app.get('*', (req, res) => {
+    res.sendFile(path.join(clientDist, 'index.html'));
+});
 
 app.listen(PORT, () => {
     console.log(`=============================================`);
