@@ -1,0 +1,22 @@
+{
+  "name": "amen-generator",
+  "version": "1.0.0",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon -e js,html,json,docx server.js"
+  },
+  "dependencies": {
+    "archiver": "^8.0.0",
+    "body-parser": "^1.20.2",
+    "docx": "^9.7.1",
+    "docx-merger": "^1.2.2",
+    "docx-templates": "^4.15.0",
+    "docxtemplater": "^3.45.0",
+    "express": "^4.19.2",
+    "pizzip": "^3.1.6"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.0"
+  }
+}
