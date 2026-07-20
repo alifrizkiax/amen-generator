@@ -112,6 +112,9 @@ exports.generateDocxWaktu = (req, res) => {
             bulan_amandemen: req.body.bulan_amandemen,
             TGL_BAKP: tglBakp[0] || '', 
 
+            is_lingkup: req.body.amandemen_lingkup_opt === 'ya' || req.body.amandemen_lingkup_opt === true,
+            "is_lingkup?": req.body.amandemen_lingkup_opt === 'ya' || req.body.amandemen_lingkup_opt === true,
+
             NAMA_KONTRAKTOR: req.body.NAMA_KONTRAKTOR,
             alamat_kontraktor: req.body.alamat_kontraktor,
             judul_spb: req.body.judul_spb,

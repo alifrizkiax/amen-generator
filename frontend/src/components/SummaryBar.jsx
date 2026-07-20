@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
-import { Home, Sparkles, RotateCcw } from 'lucide-react';
+import { Home, Sparkles, RotateCcw, ClipboardPaste } from 'lucide-react';
 
-export default function SummaryBar({ amandemenLabel, judulPekerjaan, onFillDummy, onReset }) {
+export default function SummaryBar({ amandemenLabel, judulPekerjaan, onFillDummy, onReset, onPastePrisma }) {
   return (
     <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
       <div className="flex items-center gap-3">
@@ -20,6 +20,15 @@ export default function SummaryBar({ amandemenLabel, judulPekerjaan, onFillDummy
         </div>
       </div>
       <div className="flex items-center gap-2">
+        {/* Tombol Paste dari PRISMA */}
+        <button
+          type="button"
+          onClick={onPastePrisma}
+          className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-700"
+        >
+          <ClipboardPaste size={14} /> Paste dari PRISMA
+        </button>
+
         <button
           type="button"
           onClick={onReset}

@@ -38,12 +38,121 @@ const ROMAWI_KE_ANGKA = {
 };
 const ANGKA_KE_ROMAWI = ['', 'I', 'II', 'III', 'IV', 'V'];
 
+function getCurrentMonth() {
+  const date = new Date();
+  const namaBulan = [
+    'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+    'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+  ];
+  return `${namaBulan[date.getMonth()]}`;
+}
+
+function SearchableField({
+  label,
+  name,
+  value,
+  onChange,
+  options = [],
+  placeholder = 'Cari atau ketik...',
+  required = true,
+  className = '',
+}) {
+  const [isOpen, setIsOpen] = useState(false);
+  const containerRef = useRef(null);
+
+  const filteredOptions = options.filter((opt) =>
+    opt.toLowerCase().includes((value || '').toLowerCase())
+  );
+
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (containerRef.current && !containerRef.current.contains(event.target)) {
+        setIsOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  return (
+    <div ref={containerRef} className={`relative ${className}`}>
+      <label className="mb-1 block text-sm font-medium text-slate-700">{label}</label>
+      
+      <div className="relative">
+        <input
+          type="text"
+          name={name}
+          value={value}
+          placeholder={placeholder}
+          required={required}
+          autoComplete="off" // 👈 TAMBAHKAN INI UNTUK MATIKAN HISTORY AUTOFILL BROWSER
+          onFocus={() => setIsOpen(true)}
+          onChange={(e) => {
+            onChange(name, e.target.value);
+            setIsOpen(true);
+          }}
+          className="w-full rounded-lg border border-slate-200 px-3 py-2 pr-8 text-sm focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+        />
+        
+        <div 
+          onClick={() => setIsOpen(!isOpen)}
+          className="absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer text-slate-400 hover:text-slate-600"
+        >
+          <svg className={`h-4 w-4 transition-transform ${isOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+          </svg>
+        </div>
+      </div>
+
+      {isOpen && (
+        <ul className="absolute z-50 mt-1 max-h-60 w-full overflow-auto rounded-lg border border-slate-200 bg-white py-1 shadow-lg ring-1 ring-black/5">
+          {filteredOptions.length > 0 ? (
+            filteredOptions.map((opt, idx) => (
+              <li
+                key={idx}
+                onClick={() => {
+                  onChange(name, opt);
+                  setIsOpen(false);
+                }}
+                className="cursor-pointer px-3 py-2 text-sm text-slate-700 transition hover:bg-brand-light hover:font-medium hover:text-brand"
+              >
+                {opt}
+              </li>
+            ))
+          ) : (
+            <li className="px-3 py-2 text-xs italic text-slate-400">
+              Tidak ada opsi cocok. Kamu tetap bisa mengetik manual.
+            </li>
+          )}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+const OPSI_JABATAN_PERUSAHAAN = [
+  'Executive General Manager Refinery Unit Cilacap',
+  'Group Head Operation & Manufacturing Refinery Unit Cilacap',
+  'Area Manager Asset Operation Refinery Unit Cilacap',
+  'Manager Maintenance Planning & Support Refinery Unit Cilacap',
+  'Manager Turn Around Refinery Unit Cilacap',
+  'Manager Engineering & Development Refinery Unit Cilacap',
+  'Manager Procurement Refinery Unit Cilacap',
+  'Manager HSSE Refinery Unit Cilacap',
+  'Manager HC Refinery Unit Cilacap',
+  'Area Manager Legal Counsel Refinery Unit Cilacap',
+  'Area Manager Communication Relation & CSR Refinery Unit Cilacap',
+  'Area Manager Risk Management Refinery Unit Cilacap',
+  'Area Manager IT Refinery Unit Cilacap',
+  'Manager Reliability Refinery Unit Cilacap',
+];
+
 const INITIAL_FIELDS = {
   amandemen_lingkup_opt: false,
   AMANDEMEN_QTT: '',
   JUDUL_PEKERJAAN: '',
   NO_SPB: '',
-  bulan_amandemen: '',
+  bulan_amandemen: getCurrentMonth(),
   PERUSAHAAN_OPT: 'PERUSAHAAN',
   PEJABAT_TTD_AMEN: '',
   JABATAN_TTD_AMEN: '',
@@ -141,6 +250,7 @@ function Field({
   );
 }
 
+
 function SelectField({ label, name, value, onChange, options, required = true, className = '' }) {
   return (
     <div className={className}>
@@ -212,6 +322,39 @@ export default function AmandemenWaktu() {
     setShowRestoredBanner(false);
   };
 
+  const handlePastePrisma = async () => {
+    try {
+      const text = await navigator.clipboard.readText();
+      const data = JSON.parse(text);
+
+      if (!data.JUDUL_PEKERJAAN && !data.NO_SPB && !data.NAMA_KONTRAKTOR) {
+        alert("⚠️ Format data di clipboard tidak dikenali. Pastikan kamu sudah klik 'Salin Data PRISMA' di Ekstensi Chrome.");
+        return;
+      }
+
+      setFields((prev) => ({
+        ...prev,
+        JUDUL_PEKERJAAN: data.JUDUL_PEKERJAAN || prev.JUDUL_PEKERJAAN,
+        judul_spb: data.JUDUL_PEKERJAAN || prev.judul_spb,
+        NO_SPB: data.NO_SPB || prev.NO_SPB,
+        NAMA_KONTRAKTOR: data.NAMA_KONTRAKTOR || prev.NAMA_KONTRAKTOR,
+        NAMA_TTD_KONTRAKTOR: data.NAMA_TTD_KONTRAKTOR || prev.NAMA_TTD_KONTRAKTOR,
+        JABATAN_TTD_KONTRAKTOR: data.JABATAN_TTD_KONTRAKTOR || prev.JABATAN_TTD_KONTRAKTOR,
+        HARGA_KONTRAK: data.HARGA_KONTRAK || prev.HARGA_KONTRAK,
+        PEJABAT_TTD_AMEN: data.PEKERJA_PERWAKILAN_PERTAMINA || prev.PEJABAT_TTD_AMEN,
+        jaminan_opt: (data.JAMINAN_PELAKSANAAN || '').toLowerCase().includes('ada') ? 'ya' : 'tidak',
+        MPL_KONTRAK: data.MASA_PENYELESAIAN || prev.MPL_KONTRAK,
+        total_MPP_KONTRAK: data.MASA_PENYELESAIAN || prev.total_MPP_KONTRAK,
+        satuan_hari_KONTRAK: data.SATUAN_HARI_MASA_PENYELESAIAN || 'Hari Kalender',
+        SATUAN_HARI_MPL: data.SATUAN_HARI_MASA_PENYELESAIAN || 'Hari Kalender',
+      }));
+
+      alert("✅ Berhasil mengimpor data PRISMA ke dalam Form!");
+    } catch (err) {
+      alert("❌ Gagal membaca isi clipboard. Pastikan izin akses clipboard sudah diaktifkan.");
+    }
+  };
+
   const goToStep = (index) => {
     if (index <= furthestIndex) setStepIndex(index);
   };
@@ -236,6 +379,7 @@ export default function AmandemenWaktu() {
   const handleGenerateClick = () => {
     formRef.current?.requestSubmit();
   };
+
 
   const handleSubmit = () => {
     // Native browser POST proceeds after this (no preventDefault) - the ZIP
@@ -311,6 +455,7 @@ export default function AmandemenWaktu() {
           judulPekerjaan={fields.JUDUL_PEKERJAAN}
           onFillDummy={handleFillDummy}
           onReset={handleReset}
+          onPastePrisma={handlePastePrisma}
         />
         <StepDock steps={STEPS} currentIndex={stepIndex} furthestIndex={furthestIndex} onSelect={goToStep} />
       </div>
@@ -388,18 +533,16 @@ export default function AmandemenWaktu() {
                   value={fields.PEJABAT_TTD_AMEN}
                   onChange={handleFieldChange}
                 />
-                <Field
-                  label="Jabatan Pejabat Perusahaan"
-                  name="JABATAN_TTD_AMEN"
-                  value={fields.JABATAN_TTD_AMEN}
-                  onChange={handleFieldChange}
-                />
-                <Field
-                  label="Nama Kontraktor"
-                  name="NAMA_KONTRAKTOR"
-                  value={fields.NAMA_KONTRAKTOR}
-                  onChange={handleFieldChange}
-                />
+                
+                <SearchableField
+  label="Jabatan Pejabat Perusahaan"
+  name="JABATAN_TTD_AMEN"
+  value={fields.JABATAN_TTD_AMEN}
+  onChange={handleFieldChange}
+  options={OPSI_JABATAN_PERUSAHAAN}
+  placeholder="Cari atau ketik jabatan..."
+/>
+                
                 <div className="sm:col-span-2">
                   <label className="mb-1 block text-sm font-medium text-slate-700">
                     Alamat Kontraktor
@@ -421,6 +564,7 @@ export default function AmandemenWaktu() {
                   options={[
                     { value: 'KONTRAKTOR', label: 'KONTRAKTOR' },
                     { value: 'PIHAK KEDUA', label: 'PIHAK KEDUA' },
+                    { value: 'KONSULTAN', label: 'KONSULTAN' },
                   ]}
                 />
                 <Field
@@ -433,6 +577,12 @@ export default function AmandemenWaktu() {
                   label="Jabatan TTD Kontraktor"
                   name="JABATAN_TTD_KONTRAKTOR"
                   value={fields.JABATAN_TTD_KONTRAKTOR}
+                  onChange={handleFieldChange}
+                />
+                <Field
+                  label="Nama Kontraktor"
+                  name="NAMA_KONTRAKTOR"
+                  value={fields.NAMA_KONTRAKTOR}
                   onChange={handleFieldChange}
                 />
               </div>

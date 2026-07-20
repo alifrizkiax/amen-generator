@@ -17,6 +17,7 @@ app.use(express.static(clientDist));
 app.post('/generate-docx', waktuController.generateDocxWaktu);
 app.post('/generate-docx-waktu', waktuController.generateDocxWaktu);
 
+
 // Fallback SPA: rute GET lain (mis. /amandemen-waktu, atau refresh langsung di rute itu)
 // diserahkan ke React Router lewat index.html hasil build.
 app.get('*', (req, res) => {
